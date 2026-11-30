@@ -56,12 +56,14 @@ echo "== the proof lane on heron's seam (idris2 --typecheck src/interface/abi.ip
 IDRIS2X=$X ./proof-lane.sh --ipkg src/interface/abi.ipkg
 
 # idris2x exec runs only the capsule's own programs (idris2, chez), so the regen script runs with the capsule's environment loaded.
-regen_check() { ( eval "$("$X" env)"; command -v idris2 >&2; bash scripts/check-sqlite-seam.sh regen ); }
+# Load the capsule environment (no shell re-parsing): idris2x env --json is one flat object of NAME: value.
+capsule_env() { local k v; while IFS=$'\t' read -r k v; do export "$k=$v"; done < <("$X" env --json | jq -r 'to_entries[] | [.key, .value] | @tsv'); }
+regen_check() { ( capsule_env; command -v idris2 >&2; bash scripts/check-sqlite-seam.sh regen ); }
 echo "== regeneration: does the seam render exactly the committed sqlite_c.zig?"
 # check-sqlite-seam.sh regen builds abi.ipkg, runs seamgen, and diffs against the committed file.
 regen_check
 # And a plain byte comparison against the committed file in the real working tree.
-( eval "$("$X" env)"; cmp "$repo/src/interface/generated/sqlite_c.zig" <(src/interface/build/exec/seamgen) ) \
+( capsule_env; cmp "$repo/src/interface/generated/sqlite_c.zig" <(src/interface/build/exec/seamgen) ) \
   || die "sqlite_c.zig differs from a fresh render"
 echo "regen: sqlite_c.zig is byte-identical to a fresh render"
 

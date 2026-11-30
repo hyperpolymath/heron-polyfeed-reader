@@ -67,5 +67,5 @@ After idris2x's first signed release:
 == Findings
 
 * `idris2x exec` runs only the capsule's own programs (`idris2`, `chez`), so the regeneration check, a bash script,
-  runs under `eval "$(idris2x env)"` instead.
+  runs with the environment from `idris2x env --json` loaded (the estate bans shell `eval`).
 * `Abi/Layout.idr` type-checks with two warnings (`n` shadows `StructLayout.n`, lines 87-94). Not changed here.
