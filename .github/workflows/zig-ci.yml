@@ -122,6 +122,8 @@ jobs:
           git clone --depth 1 --branch v0.8.0 https://github.com/idris-lang/Idris2 "$RUNNER_TEMP/idris2-src"
           [ "$(git -C "$RUNNER_TEMP/idris2-src" rev-parse HEAD)" = "$IDRIS2_COMMIT" ]
           cd "$RUNNER_TEMP/idris2-src"
+          # The bootstrap runs `/usr/bin/env scheme`, so Chez must be on PATH (SCHEME= alone is not enough).
+          export PATH="$RUNNER_TEMP/chez-prefix/bin:$PATH"
           make bootstrap SCHEME="$RUNNER_TEMP/chez-prefix/bin/scheme" PREFIX="$RUNNER_TEMP/idris2-prefix"
           make install SCHEME="$RUNNER_TEMP/chez-prefix/bin/scheme" PREFIX="$RUNNER_TEMP/idris2-prefix"
       - name: Proof lane on the seam, regeneration check, negative controls
