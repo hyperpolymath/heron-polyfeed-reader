@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Idris 2 proof lane (idris2x) — PRE-RELEASE, trial channel
+
+How heron gets a pinned Idris 2 to check its ABI seam (`src/interface/abi.ipkg`) and to prove that
+`src/interface/generated/sqlite_c.zig` is exactly what `Abi/Sqlite.idr` renders. It follows idris2x's
+`examples/consumer-proof-lane` kit (`proof-lane.sh` and `idris2x.toml` are copied from it unchanged).
+
+*State (2026-11-30): idris2x has no release and no signed channel.* So this lane is a trial. It proves the
+plumbing and the compiler's verdict. It does not give a trusted toolchain.
+
+== What is here
+
+[cols="1,3",options="header"]
+|===
+| File | Purpose
+| `idris2x.toml` | Asks for `idris2 = "0.8.0"`. The `[channel]` lines are commented out until a release channel exists.
+| `proof-lane.sh` | The kit's lane: `idris2x install --locked`, `verify`, `idris2 --version`, then `idris2 --typecheck`.
+| `trial-lane.sh` | Trial driver (used by CI and by hand): throwaway-signed channel, pin, lane, regeneration check, five negative controls.
+|===
+
+There is no `idris2x.lock` in the repository. A lock names the digest of a signed capsule; with a throwaway
+key, every run mints a different capsule, so there is nothing stable to commit.
+
+== Trial channel (what it does and does not show)
+
+The CI job `idris2x-trial` (in `.github/workflows/zig-ci.yml`) installs the launcher with
+`cargo install --locked --git https://github.com/metadatastician/idris2x --rev <sha>`, builds Chez Scheme 10.4.1
+(release tarball, sha256 pinned) and Idris 2 v0.8.0 (commit pinned) from source, packs a capsule with a
+throwaway signify key, and runs `trial-lane.sh`. It shows that the seam type-checks under Idris 2 0.8.0 and that
+`sqlite_c.zig` regenerates byte-identically. It does not show that the capsule is the one the estate trusts:
+the key is made on the spot. The job is not a required context.
+
+Run it by hand from the repository root (needs signify-openbsd, jq, curl, libgmp-dev, a built idris2x checkout):
+
+[source,bash]
+----
+bash verification/idris2x/trial-lane.sh <chez-prefix> <idris2-prefix> <idris2x-checkout> <work-dir>
+----
+
+== Section 6 deviation record
+
+Until `standards` PROOF-POLICY section 6 lists idris2x:
+
+----
+deviation:
+  tool: idris2 (+ chez-scheme), installed by idris2x <launcher commit 5e166fea13dfcf95dbb9d590ac36183943187ee7>
+        from a capsule packed in the run and signed with a throwaway key (no release channel exists yet)
+  asserted: idris2 0.8.0, chez 10.4.1          # printed by proof-lane.sh from the pinned capsule; fails the run on mismatch
+  check: verification/idris2x/trial-lane.sh    # idris2x verify, idris2 --version, idris2 --typecheck, regen diff
+  why: Guix has no idris2 package; mise cannot provide it; pack builds unpinned from source
+  open: no signed channel, so the capsule digest is not an independent pin (see "Switching")
+----
+
+== Switching to the release channel
+
+After idris2x's first signed release:
+
+. In `idris2x.toml`, uncomment `[channel]` and set `url` and `key` to the release channel (or drop both once a launcher
+  release embeds the key).
+. Run `idris2x pin 0.8.0` and commit the resulting `idris2x.lock`.
+. In `zig-ci.yml`, replace job `idris2x-trial` with one that downloads the released launcher (checked against its
+  `SHA256SUMS`), runs `idris2x install --locked`, then `./proof-lane.sh --ipkg src/interface/abi.ipkg` and
+  `idris2x env` + `bash scripts/check-sqlite-seam.sh regen`. Drop the Chez and Idris 2 source builds and the throwaway key.
+. Rename the job (no PRE-RELEASE) and update the deviation record's `tool` and `open` lines.
+
+== Findings
+
+* `idris2x exec` runs only the capsule's own programs (`idris2`, `chez`), so the regeneration check, a bash script,
+  runs under `eval "$(idris2x env)"` instead.
+* `Abi/Layout.idr` type-checks with two warnings (`n` shadows `StructLayout.n`, lines 87-94). Not changed here.
