@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MPL-2.0
+# idris2x.toml for a consumer's proof lane. `idris2x pin 0.8.0` reads it and writes idris2x.lock; commit both.
+[toolchain]
+idris2 = "0.8.0"
+
+# Until the first idris2x release embeds the release channel's key, name the channel and its signify public key
+# here. After the first release, set these two lines to the release channel's URL and key, run `idris2x pin 0.8.0`
+# once more, and commit the new lock (README.adoc, "Switching to the release channel").
+# [channel]
+# url = "https://github.com/metadatastician/idris2x/releases/download/channel/v1.json"
+# key = "<the release signify public key, its second line>"

@@ -50,7 +50,7 @@ jobs:
         # Compares src/interface/generated/sqlite_c.zig with `zig translate-c`
         # of the vendored header, and refuses an SQLite declaration anywhere
         # else. Regenerating the file from its Idris2 source (`seam-check
-        # regen`) needs idris2, which CI does not have until idris2x.
+        # regen`) needs idris2: the PRE-RELEASE job idris2x-trial below runs it.
         run: bash scripts/check-sqlite-seam.sh header
       - name: Unit tests
         run: zig build test --summary all
@@ -73,3 +73,63 @@ jobs:
         run: docker build -f Containerfile --target runtime -t heron .
       - name: Runtime image answers `help`
         run: docker run --rm heron help >/dev/null
+
+  # PRE-RELEASE (trial channel). idris2x has no signed release yet, so this job builds its own
+  # throwaway-signed channel and is NOT evidence of a trusted toolchain. It proves two things on every
+  # run: the seam (src/interface/abi.ipkg) type-checks under Idris 2 0.8.0, and sqlite_c.zig is byte-
+  # identical to a fresh render of Abi/Sqlite.idr. Not a required context. After idris2x's first signed
+  # release, switch it as verification/idris2x/README.adoc ("Switching to the release channel") says.
+  idris2x-trial:
+    name: PRE-RELEASE idris2x proof lane (trial channel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # The idris2x commit the launcher is built from, and whose scripts/proto/make-capsule.sh packs the
+      # trial capsule. Full 40-hex sha; bump deliberately, never to a branch name.
+      IDRIS2X_REV: "5e166fea13dfcf95dbb9d590ac36183943187ee7"
+      CHEZ_SHA256: "2e74952db7bc177f0c3602e2217a341ba677d733eec4cd7726418c3a4e1ef308"
+      IDRIS2_COMMIT: "15a3e4e70843f7a34100f6470c04b791330788df"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: System packages (signify, jq, GMP, build tools)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q jq signify-openbsd libgmp-dev build-essential uuid-dev curl git tar
+      - name: PRE-RELEASE launcher, built from the pinned idris2x commit
+        run: |
+          set -euo pipefail
+          cargo install --locked --git https://github.com/metadatastician/idris2x --rev "$IDRIS2X_REV" idris2x
+          idris2x --version || true
+          # Same commit, for the capsule packer and the trial-channel server (not installed by cargo install).
+          git init -q "$RUNNER_TEMP/idris2x" && cd "$RUNNER_TEMP/idris2x"
+          git fetch -q --depth 1 https://github.com/metadatastician/idris2x "$IDRIS2X_REV"
+          git checkout -q FETCH_HEAD
+          [ "$(git rev-parse HEAD)" = "$IDRIS2X_REV" ]
+          cargo build --locked --release --example fixture_server
+      - name: Chez Scheme 10.4.1 from the release tarball (sha256 pinned)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chez-dl" && cd "$RUNNER_TEMP/chez-dl"
+          curl -sSfL --proto '=https' --tlsv1.2 --max-time 300 -o csv10.4.1.tar.gz https://github.com/cisco/ChezScheme/releases/download/v10.4.1/csv10.4.1.tar.gz
+          echo "${CHEZ_SHA256}  csv10.4.1.tar.gz" | sha256sum -c -
+          tar -xzf csv10.4.1.tar.gz && cd csv10.4.1
+          ./configure --threads --disable-curses --disable-x11 --installprefix="$RUNNER_TEMP/chez-prefix"
+          make -j"$(nproc)" && make install
+      - name: Idris 2 v0.8.0 (commit pinned)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v0.8.0 https://github.com/idris-lang/Idris2 "$RUNNER_TEMP/idris2-src"
+          [ "$(git -C "$RUNNER_TEMP/idris2-src" rev-parse HEAD)" = "$IDRIS2_COMMIT" ]
+          cd "$RUNNER_TEMP/idris2-src"
+          # The bootstrap runs `/usr/bin/env scheme`, so Chez must be on PATH (SCHEME= alone is not enough).
+          export PATH="$RUNNER_TEMP/chez-prefix/bin:$PATH"
+          make bootstrap SCHEME="$RUNNER_TEMP/chez-prefix/bin/scheme" PREFIX="$RUNNER_TEMP/idris2-prefix"
+          make install SCHEME="$RUNNER_TEMP/chez-prefix/bin/scheme" PREFIX="$RUNNER_TEMP/idris2-prefix"
+      - name: Proof lane on the seam, regeneration check, negative controls
+        env:
+          IDRIS2X: idris2x
+        run: |
+          set -euo pipefail
+          bash verification/idris2x/trial-lane.sh "$RUNNER_TEMP/chez-prefix" "$RUNNER_TEMP/idris2-prefix" \
+            "$RUNNER_TEMP/idris2x" "$RUNNER_TEMP/lane-work"
