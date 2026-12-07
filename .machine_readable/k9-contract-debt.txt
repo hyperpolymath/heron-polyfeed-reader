@@ -1,0 +1,6 @@
+# .machine_readable/k9-contract-debt.txt — SHRINK-ONLY ledger of K9 records
+# that do not yet conform to K9 contract v1.0.0 (standards#1058, WO-10).
+# One repo-relative path per line. '#' comments and blanks ignored.
+# A path here that now conforms is stale and must be removed.
+.machine_readable/contractiles/intend/intend.k9.ncl
+build/container/stapeln/deploy.k9.ncl
