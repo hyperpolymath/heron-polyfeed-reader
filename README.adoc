@@ -76,6 +76,10 @@ Through `just`: `just test`, `just lint` (`zig fmt --check`), `just build`,
 library detects. This tree also carries the template's Idris2 ABI seam
 (`src/interface/abi.ipkg`), so those recipes need `idris2` on PATH as well;
 `zig build test` alone runs the project's own suite.
+
+CI runs the seam's type-check and the `sqlite_c.zig` rendering check in a
+PRE-RELEASE job (`idris2x-trial`, trial channel, not a required check); see
+`verification/idris2x/README.adoc`.
 ====
 
 === Commands

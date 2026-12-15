@@ -86,7 +86,12 @@ SonarCloud's quality gate passed. CodeRabbit did not review: the import's
   run every detected language, and without `idris2` on PATH they exit
   non-zero, so they stay red until idris2x (or pack) provides Idris2.
   `src/interface/abi.ipkg` type-checks under Idris2 0.7.0 today and now
-  holds the SEAM-4 description and its generator.
+  holds the SEAM-4 description and its generator. Update 2026-11-30 (#13):
+  CI now has a PRE-RELEASE job, `idris2x-trial`, that type-checks the seam
+  under Idris2 0.8.0 and checks `sqlite_c.zig` against a fresh render, on a
+  throwaway-signed trial channel. Local `just test` still needs `idris2`
+  on PATH. The switch to the signed release channel waits on idris2x's
+  first release (owner action, not this repo).
 . *mise.lock was edited by hand* for the Zig 0.17.0 pin (no `mise` in the
   import session). Checksums are the official ones from
   `ziglang.org/download/index.json`; re-lock with `just toolchain-refresh` to
@@ -106,8 +111,15 @@ SonarCloud's quality gate passed. CodeRabbit did not review: the import's
   before it found two hand-written copies of one handle type that disagreed
   (`store.zig` used non-null `*anyopaque`, `sqlite.zig` nullable `?*Handle`).
   Zig CI checks the generated file against `sqlite3.h` on every run.
-* Once idris2x exists: run `just seam-check` (the rendering check) and
-  `just proof-check-all` in GitHub CI; today they need a local Idris2.
+* Once idris2x has a signed release: follow `verification/idris2x/README.adoc`
+  ("Switching to the release channel"): pin, commit `idris2x.lock`, replace
+  the trial job, and drop the section 6 deviation record when PROOF-POLICY
+  lists idris2x. `just proof-check-all` is still not run in GitHub CI.
+  The trial job covers only the seam's type-check and the rendering check.
+* Owner verification, open: compare the signing key of the #13 PR commits
+  (ED25519 `SHA256:32dP45eSMmVSt/G/CGvcxl/P+MO3Nwj9xeTh/GSA2wc`, valid
+  signatures, from the cloud session) with `id_ed25519_signing`. `main`
+  holds GitHub's squash commit.
 * After #5 merges: re-run the mathesis census for heron. It reads `main`,
   so it still counts zero own proofs; `Abi/Sqlite.idr` is the first.
 * SEAM-3: check the `setpriority` declaration (`src/daemon.zig`) the same

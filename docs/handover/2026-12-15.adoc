@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Handover 2026-12-15: idris2x proof lane
+
+Written for whoever picks this up next week. Facts only; each line says how it was checked.
+
+== State
+
+* PR #13 (merged by the owner): `verification/idris2x/` and the PRE-RELEASE job `idris2x-trial` in `.github/workflows/zig-ci.yml`.
+* Result: passed on a GitHub runner at `640d2f9` and locally on 2026-11-30 (Chez 10.4.1 and Idris2 v0.8.0 from pinned sources, throwaway-signed channel). Type-check of `src/interface/abi.ipkg` passes; `sqlite_c.zig` is byte-identical to a fresh render (the committed file was not changed); five negative controls are refused.
+* Not claimed: no signed channel, so no committed `idris2x.lock` and no independent trust in the capsule. `just test` was not run (no `zig` in the session container); the zig-ci jobs passed on the runner.
+* Deed: `(status)` stays `incubating` and `(maturity)` stays `experimental`; nothing in this work changes either. No deed edit was made.
+
+== Owner actions (nothing else is blocked on this repo)
+
+. Allow `add_repo` for `metadatastician/idris2x` (it was denied once by the auto-mode check).
+. Cut and sign idris2x's first release (the channel URL returned 404 on 2026-11-30; the `EstateTagging` ruleset may block the tag).
+. Add idris2x to `standards` PROOF-POLICY section 6.
+. Compare the #13 commit signing key with `id_ed25519_signing` (see `docs/status/ROADMAP.adoc`).
+. Decide whether `idris2x-trial` should ever be a required check (after item 2).
+
+== Next step
+
+After the release: follow `verification/idris2x/README.adoc`, "Switching to the release channel".
+
+== Docs staged in this change
+
+`docs/wikis/` holds four staged pages (users, maintainers, developers, theorists). The `.wiki` repository is not attached, and BerryWiki's guidance (`docs/wikis/README.adoc` in `hyperpolymath/snifs`) was not read, so the pages are plain AsciiDoc to be converted when the wiki is synced.

@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Wiki: for maintainers (staged)
+
+== The idris2x trial job
+
+`idris2x-trial` in `.github/workflows/zig-ci.yml` is PRE-RELEASE. It takes about 15 minutes (Chez and Idris2 are built from source on every run), is not a required check, and uses a throwaway key. When it goes red, read the failing step: the two failures seen so far were `eval` in a shell script (a Hypatia rule) and Chez missing from `PATH` for the Idris2 bootstrap.
+
+== Switching to a release
+
+When idris2x has a signed release, follow `verification/idris2x/README.adoc` ("Switching to the release channel"). Open owner actions are in `docs/handover/2026-12-15.adoc`.

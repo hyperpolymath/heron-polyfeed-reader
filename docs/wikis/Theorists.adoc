@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Wiki: for theorists (staged)
+
+heron's one proof of its own is `seamAgreesWithHeader : agrees seam header = True`, proved by `Refl`, with `%default total`, in `src/interface/Abi/Sqlite.idr`. It shows that a table transcribed from `sqlite3.h` agrees, function by function, with the ABI shapes (32-bit int, 64-bit int, pointer, no value) the seam declares. It does not show the table matches the header; `scripts/check-sqlite-seam.sh header` tests that against `zig translate-c`.
+
+The idris2x lane re-checks the proof under Idris2 0.8.0 and tests that the generated Zig file is exactly the rendering of the description. Negative controls (a false `Refl`, a wrong layout proof, a drifted file) are refused, which shows the checks can fail. The lane's trust root is a throwaway key until idris2x has a signed release. Status words: `docs/status/PROOF-STATUS.adoc`.
