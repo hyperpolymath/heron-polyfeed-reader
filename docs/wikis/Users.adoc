@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Wiki: for users (staged)
+
+heron is a local feed reader and site monitor for one person on one machine. The proof lane described elsewhere in this wiki never runs on your machine and does not affect how heron behaves; it only checks the project's own source in CI.
+
+Start with `README.adoc` and `docs/usage.adoc`.

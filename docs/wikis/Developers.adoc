@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Wiki: for developers (staged)
+
+== Changing the SQLite boundary
+
+Edit `src/interface/Abi/Sqlite.idr`, never `src/interface/generated/sqlite_c.zig`. Regenerate with `just seam-gen`, check with `just seam-check` (needs `idris2`). CI repeats the type-check and the rendering check in `idris2x-trial`.
+
+== Running the lane by hand
+
+From the repository root: `bash verification/idris2x/trial-lane.sh <chez-prefix> <idris2-prefix> <idris2x-checkout> <work-dir>` (needs `signify-openbsd`, `jq`, `curl`, `libgmp-dev`, and an idris2x checkout with `idris2x` and `fixture_server` built). It never builds in your working tree.
+
+`idris2x exec` runs only the capsule's `idris2` and `chez`; for anything else, load `idris2x env --json` through `jq` (the estate bans shell `eval`).

@@ -67,6 +67,7 @@ Use plain JavaScript when this tooling is needed. TypeScript and ReScript migrat
 - **Constraints here** (AGENTIC) — fail-closed; evidence-per-step; no-silent-skip; rerun-after-fix; release-claim-requires-hard-pass. Never: banned langs (above), secrets, state files in repo root, AGPL. Details: the deed's `(bot-directives (methodology) (coverage) (debt))` clauses.
 - **Golden path** (ANCHOR) — `just test && just quality` → Core tests pass; Quality gates pass; No unresolved critical security findings.
 - **State** — phase incubating; maturity experimental. Milestones and next actions: `docs/status/ROADMAP.adoc`.
+- **Proof lane** — the Idris2 seam (`src/interface/abi.ipkg`) is checked in CI by the PRE-RELEASE job `idris2x-trial` (trial channel, throwaway key, not a required check, no committed `idris2x.lock`). Details and the section 6 deviation record: `verification/idris2x/README.adoc`. Do not describe it as a trusted-toolchain proof until idris2x has a signed release.
 
 <!-- ARRIVAL-PACK:END · provenance: DEED@422606d7361c ANCHOR@68f11b773a0d · Manifesto@DRAFT-unratified · regenerate: `just claude-md` (k9 drift-detects; do not hand-edit above) -->
 
