@@ -144,14 +144,14 @@ repo-init archetype="":
     if [ -d "build/container" ]; then
         echo ""
         echo "── Container configuration (optional) ─────────"
-        read -rp "Service name [${REPO,,}]: " _SERVICE_NAME
-        SERVICE_NAME="${_SERVICE_NAME:-${REPO,,}}"
+        read -rp "Service name [$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')]: " _SERVICE_NAME
+        SERVICE_NAME="${_SERVICE_NAME:-$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')}"
         read -rp "Primary port [8080]: " _PORT
         PORT="${_PORT:-8080}"
         read -rp "Container registry [ghcr.io/${OWNER}]: " _REGISTRY
         REGISTRY="${_REGISTRY:-ghcr.io/${OWNER}}"
     else
-        SERVICE_NAME="${REPO,,}"
+        SERVICE_NAME="$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
         PORT="8080"
         REGISTRY="ghcr.io/${OWNER}"
     fi
