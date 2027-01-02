@@ -139,6 +139,7 @@ test-smoke:
     zig build
     ./zig-out/bin/heron help >/dev/null
     ./zig-out/bin/heron --config examples/heron.json --data "$(mktemp -d)" check-config
+    ./zig-out/bin/heron --config examples/hott-heron.json --data "$(mktemp -d)" check-config
 
 # heron's SQLite C boundary (PROOF-NEEDS SEAM-4). The declarations in
 # src/interface/generated/sqlite_c.zig are rendered from the Idris2 description
