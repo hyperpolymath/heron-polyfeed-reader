@@ -1,0 +1,16 @@
+{
+  "user_agent": "heron-polyfeed-reader/0.1 (HoTT intake; read-only; no credentials)",
+  "timeout_s": 30,
+  "web": { "enabled": true, "bind": "127.0.0.1", "port": 8484 },
+  "sources": [
+    { "name": "arxiv-cs-lo", "type": "feed", "url": "https://rss.arxiv.org/rss/cs.LO", "interval_s": 86400 },
+    { "name": "arxiv-math-lo", "type": "feed", "url": "https://rss.arxiv.org/rss/math.LO", "interval_s": 86400 },
+    { "name": "arxiv-math-ct", "type": "feed", "url": "https://rss.arxiv.org/rss/math.CT", "interval_s": 86400 }
+  ],
+  "monitors": [
+    { "name": "hott-blog", "url": "https://homotopytypetheory.org/", "interval_s": 604800, "expect_status": 200, "detect_changes": true, "check_robots": true, "cert_warn_days": 14 },
+    { "name": "hottest-seminar", "url": "https://hottest-seminar.github.io/", "interval_s": 604800, "expect_status": 200, "detect_changes": true, "check_robots": true, "cert_warn_days": 14 },
+    { "name": "types-2026", "url": "https://types2026.cse.chalmers.se/accepted.html", "interval_s": 604800, "expect_status": 200, "detect_changes": true, "check_robots": true, "cert_warn_days": 14 },
+    { "name": "sigplan-conferences", "url": "https://www.sigplan-pages.sigplan.hosting.acm.org/Conferences/", "interval_s": 604800, "expect_status": 200, "detect_changes": true, "check_robots": true, "cert_warn_days": 14 }
+  ]
+}
